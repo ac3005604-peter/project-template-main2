@@ -220,7 +220,7 @@ public class IndustryAndMarketDAO {
 
     // 1. 查詢全部（呼叫共用 executeQuery，不傳參數）
     public List<IndustryAndMarket> findAllMarkets() {
-        String sql = "SELECT im.*, mc.category_name AS mc_name " +
+        String sql = "SELECT im.*, mc.category_name" +
                 "FROM industry_and_markets im " +
                 "LEFT JOIN market_categories mc ON im.category_id = mc.category_id " +
                 "WHERE im.is_active = true ORDER BY im.mkid";
@@ -229,11 +229,20 @@ public class IndustryAndMarketDAO {
 
     // 2. 依大類查詢（呼叫共用 executeQuery，傳入一個 int 參數，只要一行就寫完！）
     public List<IndustryAndMarket> findMarketsByCategory(int categoryId) {
-        String sql = "SELECT im.*, mc.category_name AS mc_name " +
+        String sql = "SELECT im.*, mc.category_name " +
                 "FROM industry_and_markets im " +
-                "LEFT JOIN market_categories mc ON im.mk_category_id = mc.id " +
-                "WHERE im.mk_category_id = ? AND im.is_active = true";
+                "LEFT JOIN market_categories mc ON im.category_id = mc.category_id " +
+                "WHERE im.category_id = ? AND im.is_active = true";
         return executeQuery(sql, categoryId);
+    }
+
+    // 3. 依大類查詢（呼叫共用 executeQuery，傳入一個 int 參數，只要一行就寫完！）
+    public List<IndustryAndMarket> findMarketsById(int mkid) {
+        String sql = "SELECT im.*, mc.category_name " +
+                "FROM industry_and_markets im " +
+                "LEFT JOIN market_categories mc ON im.category_id = mc.category_id " +
+                "WHERE im.mkid = ? AND im.is_active = true";
+        return executeQuery(sql, mkid);
     }
 
     // ==================== 共用方法（融合老師範本的精華） ====================
@@ -279,7 +288,10 @@ public class IndustryAndMarketDAO {
 
         MarketCategory mc = new MarketCategory();
         mc.setMkCategoryId(rs.getInt("category_id"));
-        mc.setMkCategoryName(rs.getString("mc_name"));
+        mc.setMkCategoryName(rs.getString("category_name"));
+//        try {// 如果該 SQL 查詢沒有 JOIN 分類表，就自動略過不報錯
+//            mc.setMkCategoryName(rs.getString("category_name"));
+//        } catch (SQLException ignored) {}
         market.setMkCategory(mc);
 
         mapBaseEntity(rs, market);

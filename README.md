@@ -172,7 +172,7 @@ erDiagram
         text group_name
     }
 
-    sellers {
+    shops {
         bigint spid PK
         uuid spuid UK
         uuid user_id FK
@@ -210,14 +210,14 @@ erDiagram
     industry_and_markets ||--o{ market_category_relations : "市集/攤商(中類) 多對多對照表"
     
     profiles ||--o{ industry_and_markets : "admin建立"
-    profiles ||--o{ sellers : "seller擁有的shops (錯誤命名)"
+    profiles ||--o{ shops : "seller擁有的shops"
     profiles ||--o{ products : "seller上架"
     profiles ||--o{ pd_reviews : "user留言"
     profiles ||--o{ plans : "seller的需求單"
 
-    industry_and_markets ||--o{ sellers : "裡面有多個"
-    sellers }o--|| product_categories: "的主要商品類別"
-    sellers ||--o{ products : "販售多種"
+    industry_and_markets ||--o{ shops : "裡面有多個"
+    shops }o--|| product_categories: "的主要商品類別"
+    shops ||--o{ products : "販售多種"
     
     product_categories ||--o{ market_category_relations : "多對多對照表"
     product_categories ||--o{ product_subcategories : "包含的子類別"

@@ -2,7 +2,10 @@ package com.admin_terminal.dao.supabase;
 
 import com.admin_terminal.config.DBUtil;
 import com.admin_terminal.model.stats.BigPictureStats;//dto
+import com.admin_terminal.model.stats.MarketPictureStats;
+
 import java.sql.*;
+import java.util.UUID;
 
 public class DashboardDAO {
 
@@ -40,8 +43,52 @@ public class DashboardDAO {
                 );
             }
         } catch (SQLException e) {
-            System.err.println("❌ Dachboard 查詢失敗: " + e.getMessage());
+            System.err.println("❌ Dachboard 查詢 BigPictureStats 失敗: " + e.getMessage());
         }
         return new BigPictureStats(0, 0, 0, 0, 0,0,0,0,0,0);
+    }
+
+
+
+    String sql = "SELECT COUNT(*), mc.category_name " +
+            "FROM products  " +
+            "LEFT JOIN sellers ON sellers.spuid = products.spuid " +
+            "WHERE im.category_id = ? AND im.is_active = true";
+
+
+
+    public MarketPictureStats getMarketPictureStats(UUID mkuid) {
+        String sql = """
+            SELECT 
+                (SELECT COUNT(*) FROM sellers WHERE sellers.is_active = true AND sellers.mkuid = ?) AS shop_count,
+                (SELECT COUNT(*) FROM products INNER JOIN sellers ON sellers.spuid = products.spuid WHERE sellers.is_active = true AND products.is_active = true AND sellers.mkuid = ?) AS product_count,
+                (SELECT COUNT(*) FROM pd_reviews INNER JOIN products ON pd_reviews.pduid = products.pduid INNER JOIN sellers ON sellers.spuid = products.spuid WHERE sellers.is_active = true AND products.is_active = true AND pd_reviews.is_active = true AND sellers.mkuid = ?) AS review_count,         
+                (SELECT COUNT(*) FROM product_categories) AS proCat_count,
+                (SELECT COUNT(*) FROM product_subcategories) AS proSubcat_count,
+                (SELECT COUNT(*) FROM market_category_relations) AS catRelation_count
+            """;
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);) {
+
+            for (int i = 1; i <= 3; i++) {
+                pstmt.setObject(i, mkuid);
+            }
+
+            try(ResultSet rs = pstmt.executeQuery()){
+            if (rs.next()) {
+                return new MarketPictureStats(
+                        rs.getInt("shop_count"),
+                        rs.getInt("product_count"),
+                        rs.getInt("review_count"),
+                        rs.getInt("proCat_count"),
+                        rs.getInt("proSubcat_count"),
+                        rs.getInt("catRelation_count")
+                );
+            }}
+        } catch (SQLException e) {
+            System.err.println("❌ Dachboard 查詢 MarketPictureStats 失敗: " + e.getMessage());
+        }
+        return new MarketPictureStats(0, 0, 0, 0, 0,0);
     }
 }

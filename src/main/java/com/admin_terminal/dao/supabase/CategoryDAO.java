@@ -5,6 +5,7 @@ import com.admin_terminal.model.entity.relation.MarketCategory;
 import com.admin_terminal.model.entity.relation.ProductCategory;
 import com.admin_terminal.model.entity.relation.ProductSubcategory;
 import com.admin_terminal.model.entity.BaseEntity;
+import com.admin_terminal.model.enums.MarketType;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -33,16 +34,20 @@ public class CategoryDAO {
         }
     }
 
-    public List<MarketCategory> findAllMarketCategories() {
+    public List<MarketCategory> findAllMarketCategories(MarketType marketType) {
         List<MarketCategory> list = new ArrayList<>();
-        String sql = "SELECT * FROM market_categories WHERE is_active = true ORDER BY id"; // ⚠️ 請確認你的主鍵欄位名稱是否為 id
+//        String sql = "SELECT * FROM market_categories WHERE is_active = true ORDER BY id"; // ⚠️ 請確認你的主鍵欄位名稱是否為 id
+        String sql = "SELECT * FROM market_categories WHERE is_active = true AND ((? = '' AND type IS NULL) OR type = ?) ORDER BY created_at";
         try (Connection conn = DBUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery()) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)){
+             pstmt.setString(1, marketType.getSqlString());
+             pstmt.setString(2, marketType.getSqlString());
+
+             ResultSet rs = pstmt.executeQuery();
 
             while (rs.next()) {
                 MarketCategory mc = new MarketCategory();
-                mc.setMkCategoryId(rs.getInt("id")); // ⚠️ 替換成你的實際欄位名
+                mc.setMkCategoryId(rs.getInt("category_id")); // ⚠️ 替換成你的實際欄位名
                 mc.setMkCategoryName(rs.getString("category_name")); // ⚠️ 替換成你的實際欄位名
                 mapBaseEntity(rs, mc); // 呼叫最底下的共用小工具
                 list.add(mc);
@@ -185,6 +190,6 @@ public class CategoryDAO {
         if (updated != null) entity.setUpdatedAt(updated.toLocalDateTime());
 
         // PostgreSQL 讀取 UUID
-        entity.setUserId(rs.getObject("user_id", UUID.class));
+//        entity.setUserId(rs.getObject("user_id", UUID.class));
     }
 }

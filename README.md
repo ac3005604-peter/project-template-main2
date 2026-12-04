@@ -44,24 +44,45 @@ ___
 ```
 project-template/
 ├── src/main/java/com/template/
-│   ├── Main.java                    ← 程式入口
+│   ├── Main.java                  
 │   ├── config/
-│   │   └── DatabaseConfig.java      ← JDBC 連線設定
+│   │   └── DBUtil.java    
 │   ├── model/
+│   │   ├── entity/
+│   │   │   ├── BaseEntity.java       
+│   │   │   ├── IndustryAndMarket.java      
+│   │   │   ├── Product.java     
+│   │   │   ├── ProductReview.java     
+│   │   │   ├── Profile.java     
+│   │   │   ├── RequirementRequest.java      
+│   │   │   └── Shop.java          
+│   │   │   └── relation/         
+│   │   │        ├── IMsAndProductRelation.java
+│   │   │        ├── MarketCategory.java
+│   │   │        ├── ProducrCategory.java
+│   │   │        └── ProducrSubcategory.java
 │   │   ├── enums/
-│   │   │   ├── Category.java        ← 類別列舉（請改成你的分類）
-│   │   │   └── Status.java          ← 狀態列舉（請改成你的狀態流程）
-│   │   ├── User.java                ← 使用者（可直接沿用）
-│   │   └── Item.java                ← 核心物件（請改名+改屬性）
+│   │   │   ├── MarketType.java        
+│   │   │   └── UserType.java          
+│   │   ├── stats/
+│   │   │   ├── BigPictureStats.java        
+│   │   │   └── MarketPictureStata.java          
+│   │   └── User.java                ← 使用者（可直接沿用）
 │   ├── dao/
-│   │   ├── UserDAO.java             ← 使用者 CRUD（可直接沿用）
-│   │   └── ItemDAO.java             ← 核心物件 CRUD（請改 SQL）
+│   │   ├── supabase/
+│   │   │   ├── CategoryDAO.java       
+│   │   │   ├── DashboardDAO.java      
+│   │   │   ├── IndustryAndMarketDAO.java        
+│   │   │   └── ProfileDAO.java     
+│   │   └── UserDAO.java             ← 使用者 CRUD（可直接沿用）
 │   ├── service/
-│   │   └── ItemService.java         ← 業務邏輯（驗證、權限）
+│   │   ├── DashboardService.java       
+│   │   └── MarketService.java         
 │   └── view/
 │       └── MainView.java            ← CLI 選單（請改選單文字）
 ├── sql/
-│   └── schema.sql                   ← 建表 + 種子資料（請改表格）
+│   ├── init.sql                  
+│   └── schema.sql                 
 ├── run.sh                           ← Mac/Linux 一鍵執行
 └── run.bat                          ← Windows 一鍵執行
 ```

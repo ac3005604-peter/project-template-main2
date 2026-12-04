@@ -24,15 +24,19 @@ public class DashboardService {
     public BigPictureStats getBigPictureStats() {
         return dashboardDAO.getBigPictureStats();
     }
+    public BigPictureStats getBigPictureStatsAllData() {return dashboardDAO.getBigPictureStatsAllDate();}
     public MarketPictureStats getMarketPictureStats(UUID mkuid) { return dashboardDAO.getMarketPictureStats(mkuid); }
 
     public List<MarketCategory> selectMarketCategory(MarketType marketType) {
         return categoryDAO.findAllMarketCategories(marketType);
     }
-    public List<IndustryAndMarket> findMarketsByCategory(String mkCatId) {
-        return industryAndMarketDAO.findMarketsByCategory(Integer.parseInt(mkCatId.trim()));
-    }
-    public IndustryAndMarket findMarketsById(String mkid) {
-        return industryAndMarketDAO.findMarketsById(Integer.parseInt(mkid.trim())).get(0);
-    }
+//    public List<IndustryAndMarket> findMarketsByCategory(int mkCatId) {
+//        return industryAndMarketDAO.findMarketsByCategory(mkCatId);
+////        return industryAndMarketDAO.findMarketsByCategory(Integer.parseInt(mkCatId.trim()));
+//    }
+//    public IndustryAndMarket findMarketsById(int mkid) {
+//        return industryAndMarketDAO.findMarketsById(mkid).get(0);
+//    }
+
+
 }

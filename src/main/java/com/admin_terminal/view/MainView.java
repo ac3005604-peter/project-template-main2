@@ -13,9 +13,8 @@ import com.admin_terminal.service.MarketService;
 import com.admin_terminal.service.DashboardService;
 
 
-import java.util.List;
-import java.util.Scanner;
-import java.util.UUID;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 import static com.admin_terminal.model.enums.MarketType.*;
 
@@ -30,6 +29,8 @@ import static com.admin_terminal.model.enums.MarketType.*;
  *
  * 📝 View 不直接碰 SQL 或 DAO！
  */
+
+//41 創商圈  創標籤  修改標籤  改變資料庫user欄位UID
 public class MainView {
 
     private final Scanner scanner;
@@ -37,13 +38,32 @@ public class MainView {
     private final UserDAO userDAO = new UserDAO();
 
     private final ItemService itemService = new ItemService();
-    private final MarketService marketService = new MarketService();
+    private final MarketService marketService;
     private final DashboardService dashboardService = new DashboardService();
-
     private final int dd = 1;
+
+    private UUID rememberMkUid = null;
+    void setRememberMkUid(UUID mkuid){ rememberMkUid = mkuid;}
+
+    private int marketCatId = 0;
+    void setMarketCat(int mkCatId){ marketCatId = mkCatId;}
+    private String marketCatName = "";
+    void setMarketCat(String mkCatname){ marketCatName = mkCatname;}
+
+    private int prodCatId = 0;
+    void setProdCat(int prodCatId){ prodCatId = prodCatId;}
+    private String prodCatName = "";
+    void setProdCat(String prodCatname){ prodCatname = prodCatname;}
+
+    private int prodSubcatId = 0;
+    void setProdSubcat(int prodSubcatId){ prodSubcatId = prodSubcatId;}
+    private String prodSubcatName = "";
+    void setProdSubcat(String prodSubcatname){ prodSubcatName = prodSubcatName;}
+
 
     public MainView(Scanner scanner) {
         this.scanner = scanner;
+        this.marketService = new MarketService(scanner);
     }
 
     // ==================== 啟動 ====================
@@ -112,35 +132,66 @@ public class MainView {
 
     private void mainMenu() {
         while (true) {
-            System.out.println("\n═══════════ 主選單 ═══════════");
-            System.out.println("[1] 📋 查看所有項目");
-            System.out.println("[11] 📋 查看有效資料的數量");
-            System.out.println("[2] ➕ 新增項目");
-            System.out.println("[3] 🔍 依類別篩選");
-            System.out.println("[31] 🔍 查看特定商圈");
-//            System.out.println("[31] 🔍 查看特定商圈  [32] 🔍 查看特定商店");
-//            System.out.println("[31] 🔍 查看特定商圈  [32] 🔍 查看特定商店  [33] 🔍 查看特定商品");
-            System.out.println("[4] ✏️  編輯項目");
-            System.out.println("[5] 🗑️  刪除項目");
-            System.out.println("[6] 📊 統計資料");
-            System.out.println("[7] 📊 DEMO 查看 local資料");
-//            System.out.println("[72] 📊 DEMO 查看 supabase資料");
-            System.out.println("[0] 🚪 登出");
+            System.out.println("\n═══════════════════════ 變數集 ═══════════════════════");
+            System.out.println("  mkUID：" + rememberMkUid );
+            System.out.println("  商圈分類   category_id： " + marketCatId+ ". " + marketCatName );
+            System.out.println("  商品主標籤 category_id： " + prodCatId+ ". " + prodCatName );
+            System.out.println("  次標籤  subcategory_id： " + prodSubcatId+ ". " + prodSubcatName );
+            System.out.println("\n═══════════════════════ 主選單 ═══════════════════════");
+            System.out.println("📋  [1]  查看有效資料數量         [11] 查看所有資料數量  ");
+            System.out.println("🔍  [2]  查找特定商圈 meta        [3] 查找 商圈分類id  ");
+//            System.out.println("🔍 [2] 查看特定商圈  [32] 🔍 查看特定商店");
+//            System.out.println("🔍 [2] 查看特定商圈  [32] 🔍 查看特定商店  [33] 🔍 查看特定商品");
+            System.out.println("🛑    <<  meta修改 需先查 [2]  或 [9] 手動存 mkUID >>");
+            System.out.println("🛑    <<  [99] 存 MK category_id   >>");
+            System.out.println(" ➕ [41] 創建 市集/商圈 Mk        [411] MkMeta資料修改");
+
+            System.out.println("═══════════════════════ 還沒做 ═══════════════════════");
+            System.out.println(" ➕ [42] 創建 商圈分類 MkCat      [422] 商圈分類修改");
+            System.out.println(" ➕ [51] 創建 商品主標籤 ProCat   [511] 主標籤修改");
+            System.out.println(" ➕ [52] 創建 次標籤 ProSubCat    [522] 次標籤修改");
+            System.out.println(" ➕ [53] 創建 Mk_ProCat_Relation  [533] 多對多修改");
+
+            System.out.println("✏️  [6]  查看特定用戶 Profile     [66] 用戶管理");
+            System.out.println("✏️  [71] 查看特定攤販 Shop        [711] admin 攤販管理");
+            System.out.println("✏️  [72] 查看特定商品 Product     [722] admin 商品管理");
+            System.out.println("🗑️  [73] 查看特定留言 Review      [733] 違規留言管理");
+            System.out.println("📊  [7]  DEMO 查看未分類 local 商圈資料 (沒分類沒意義)");
+            System.out.println("📊  [8]  製作報表");
+//            System.out.println("[77] 📊 DEMO 查看 supabase資料");
+            System.out.println("🚪  [0]  登出");
             System.out.print("> ");
 
             switch (readLine()) {
-                case "1" -> listItems();
-                case "11" -> seeBigPicture();
-                case "2" -> addItem();
-                case "3" -> filterByCategory();
-                case "31" -> filterByMkType();
-//                case "32" -> filterByCategory();
-//                case "33" -> filterByCategory();
-                case "4" -> editItem();
+//                case "1" -> listItems();
+//                case "2" -> addItem();
+//                case "3" -> filterByCategory();
+//                case "31" -> addMkCat();
+//                case "32" -> addPdCat();
+//                case "33" -> addPdSubCat();
+//                case "4" -> editItem();
+                case "1" ->  { seeBigPicture(); readLine();              }
+                case "11" -> { seeBigPictureAllData(); readLine();       }
+                case "2" ->    filterByMkType();
+                case "3" ->    seeMarketCatPicture();
+                case "41" -> { marketService.createMarket(); readLine(); }
+                case "411" -> {
+                    if (rememberMkUid==null) System.out.println("尚未設定 mkuid，請再次確認");
+                    if (rememberMkUid!=null) updateMarket(rememberMkUid); readLine();}
                 case "5" -> deleteItem();
                 case "6" -> showStats();
-                case "7" -> showData();
-//                case "72" -> showData();
+                case "7" -> { showData(); readLine(); }
+                case "9" -> {
+                    System.out.println("輸入 mkUID：");
+                    setRememberMkUid(readUid());
+                }
+                case "99" -> {
+                    System.out.println("輸入 MarketCategory 的 category_id：");
+                    setMarketCat(readInt());
+                    setMarketCat(marketService.getMarketCatName(marketCatId));
+                    if (marketCatName.equals("")) setMarketCat(0);
+                }
+
                 case "0" -> {
                     System.out.println("👋 已登出");
                     currentUser = null;
@@ -152,6 +203,222 @@ public class MainView {
     }
 
     // ==================== 功能實作 ====================
+//-------------------------重這邊開始寫----------------------
+
+    private void seeBigPicture(){
+        BigPictureStats stats = dashboardService.getBigPictureStats();
+        System.out.println("\n─────────────  資料庫輪廓：實體  ──────────────");
+        System.out.println("|   IndustryAndMarket 有： "+ stats.marketCount()  +" 筆資料");
+        System.out.println("| 其中           Shop 有： "+ stats.shopCount()    +" 筆資料");
+        System.out.println("| 並販賣了    Product 有： "+ stats.productCount() +" 筆資料");
+        System.out.println("| 用戶留下     Review 有： "+ stats.reviewCount()  +" 筆資料");
+        System.out.println("| 有效用戶    Profile 有： "+ stats.profileCount() +" 筆資料");
+
+        System.out.println("\n─────────────  資料庫輪廓：關係  ──────────────");
+        System.out.println("|                MarketCategory 有： "+ stats.mkCatCount()     +" 筆資料");
+        System.out.println("|               ProductCategory 有： "+ stats.proCatCount()    +" 筆資料");
+        System.out.println("|            ProductSubcategory 有： "+ stats.proSubcatCount() +" 筆資料");
+        System.out.println("| IMsAndProductCategoryRelation 有： "+ stats.catRelationCount()+" 筆資料");
+
+        System.out.println("\n──────────── 資料庫輪廓：其他資訊 ─────────────");
+        System.out.println("| 開發資訊 RequirementRequest 有： "+ stats.reqRequestCount()    +" 筆資料");
+        System.out.println("\n");
+    }
+
+    private void seeBigPictureAllData(){
+        BigPictureStats stats = dashboardService.getBigPictureStatsAllData();
+        System.out.println("\n─────────────  資料庫全部：實體  ──────────────");
+        System.out.println("|   IndustryAndMarket 有： "+ stats.marketCount()  +" 筆資料");
+        System.out.println("| 其中           Shop 有： "+ stats.shopCount()    +" 筆資料");
+        System.out.println("| 並販賣了    Product 有： "+ stats.productCount() +" 筆資料");
+        System.out.println("| 用戶留下     Review 有： "+ stats.reviewCount()  +" 筆資料");
+        System.out.println("| 所有用戶    Profile 有： "+ stats.profileCount() +" 筆資料");
+
+        System.out.println("\n─────────────  資料庫全部：關係  ──────────────");
+        System.out.println("|                MarketCategory 有： "+ stats.mkCatCount()     +" 筆資料");
+        System.out.println("|               ProductCategory 有： "+ stats.proCatCount()    +" 筆資料");
+        System.out.println("|            ProductSubcategory 有： "+ stats.proSubcatCount() +" 筆資料");
+        System.out.println("| IMsAndProductCategoryRelation 有： "+ stats.catRelationCount()+" 筆資料");
+
+        System.out.println("\n──────────── 資料庫：其他資訊  ─────────────");
+        System.out.println("| 開發資訊 RequirementRequest 有： "+ stats.reqRequestCount()    +" 筆資料");
+        System.out.println("\n");
+    }
+
+    private void seeMarketCatPicture() {
+        marketService.getMarketCatPicture();
+        System.out.print("\n是否要儲存 MarketCategoryId? (y/n)  ");
+        boolean flag = true;
+        while (flag) {
+            switch (readLine()) {
+                case "y" -> {
+                    System.out.print("\n輸入要儲存的 Id?  ");
+                    setMarketCat(readInt());
+                    setMarketCat(marketService.getMarketCatName(marketCatId));
+                    return;
+                }
+                case "n" -> { System.out.println("👋 回選單~"); return; }
+                default -> System.out.println("❌ 您輸入了無效選項");
+            }
+        }
+    }
+
+    private void seeCatPictureAllData(){
+
+    }
+
+
+    private void filterByMkType(){
+        System.out.println("\n[1] 實體市集  [2] 線上電商  [3] 未上線商圈  [0] 返回");
+        System.out.print("> ");
+        boolean flag = true;
+        while (flag) {
+            switch (readInt()) {
+                case 1 -> {
+                    List<MarketCategory> mkTypeList = dashboardService.selectMarketCategory(OFFLINE);
+                    System.out.println("\n有效 市集位置分類：");
+                    for (MarketCategory mc : mkTypeList) {
+                        System.out.println("分類編號：" + mc.getMkCategoryId() + " ，名稱：" + mc.getMkCategoryName());
+                    }
+                    filterByMkType2(mkTypeList); return;
+                }
+                case 2 -> {
+                    List<MarketCategory> mkTypeList = dashboardService.selectMarketCategory(ONLINE);
+                    System.out.println("\n有效 電商主商品分類：");
+                    for (MarketCategory mc : mkTypeList) {
+                        System.out.println("分類編號：" + mc.getMkCategoryId() + " ，名稱：" + mc.getMkCategoryName());
+                    }
+                    filterByMkType2(mkTypeList); return;
+                }
+                case 3 -> {
+                    List<MarketCategory> mkTypeList = dashboardService.selectMarketCategory(UNDEFINE);
+                    System.out.println("\n未上線 商圈分類別：");
+                    for (MarketCategory mc : mkTypeList) {
+                        System.out.println("分類編號：" + mc.getMkCategoryId() + " ，名稱：" + mc.getMkCategoryName());
+                    }
+                    filterByMkType2(mkTypeList); return;
+                }
+                case 0 -> { System.out.println("👋 回選單~"); return; }
+                default -> System.out.println("❌ 無效選項");
+                }
+            }
+        }
+    private void filterByMkType2(List<MarketCategory> mkTypeList){
+        Map<Integer,String> filter1= new HashMap<>();
+        Map<Integer,String> filter2= new HashMap<>();
+        for (MarketCategory mc:mkTypeList){
+                filter1.put(mc.getMkCategoryId(),mc.getMkCategoryName());
+        }
+
+        System.out.print("\n請輸入您要查看的分類編號：");
+        int input1 = readInt();
+        while (input1 == -1 || !filter1.containsKey(input1)) {
+            System.out.println("❌ 您輸入了錯誤的編號，請再次輸入：");
+            input1 = readInt();}
+
+        List<IndustryAndMarket> mkList= marketService.findMarketsByCategory(input1);
+        if (!mkList.isEmpty()){ System.out.println("\n此分類，含有底下商圈： \n");
+            for (IndustryAndMarket im:mkList){
+                filter2.put(im.getMkid(),im.getMkName());
+                System.out.println("編號："+im.getMkid()+" ，名稱："+im.getMkName());}
+
+            System.out.print("\n請輸入您要查看的商圈編號：");
+            int input2 = readInt();
+            while (input2 == -1 || !filter2.containsKey(input2)) {
+                System.out.println("❌ 您輸入了錯誤的編號，請再次輸入：");
+                input2 = readInt();}
+
+            IndustryAndMarket t = marketService.findMarketsById(input2);
+            MarketPictureStats stats = dashboardService.getMarketPictureStats(t.getMkuid());
+            System.out.println("\n"+t.getMkCategory().getMkCategoryName()+t.getMkType().getDisplayName()+"  "+t.getMkName()+"，商圈介紹："+t.getMkIntroduce());
+            System.out.println("UID是："+t.getMkuid()+"\n地圖網址是："+t.getMapAddress());
+            System.out.println("創建時間是："+t.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))+"\n目前是否可以被 seller選擇："+t.getIsVisible());
+            System.out.println("商圈資料包含 "+stats.shopCount()+"個攤商， "+stats.productCount()+"個商品，以及 "+stats.reviewCount()+"個評論");
+            System.out.print("\n是否要儲存 商圈 "+t.getMkName()+" 的 UID  (y/n)：");
+            boolean flag = true;
+            while (flag) {
+                switch (readLine()) {
+                    case "y" -> { setRememberMkUid(t.getMkuid()); return; }
+                    case "n" -> { System.out.println("👋 回選單~"); return; }
+                    default -> System.out.println("❌ 您輸入了無效選項");
+                }
+            }
+        }
+        if (mkList.isEmpty()){  System.out.println("此分類編號底下 未存在任何有效商圈，請先確認XXXX");}
+    }
+
+    /** DEMO local data */
+    private void showData() {
+        System.out.println("\n── 📊 local data ──");
+        List<IndustryAndMarket> demoData = marketService.getData(currentUser.getUid());
+        if (demoData.isEmpty()) {
+            System.out.println("\n📭 沒有任何項目，快查程式碼哪裡寫錯了！");
+            return;
+        }
+        System.out.println("\n── 商圈資料（共 " + demoData.size() + " 筆）──");
+        for (IndustryAndMarket data : demoData) {
+            System.out.println(data.listDisplay());
+        }
+    }
+
+    private void updateMarket(UUID rememberMkUid){
+        marketService.updateMarketInfo(rememberMkUid);
+    }
+
+
+
+    // ==================== 工具方法 ====================
+
+    private void printBanner() {
+        System.out.println("╔════════════════════════════════════════╗");
+        System.out.println("║      📋 市集小幫手 終端機維運系統 📋     ║");
+        System.out.println("║             （修改中）                 ║");
+        System.out.println("╚════════════════════════════════════════╝");
+    }
+
+    /** 讀取一行輸入（去除前後空白） */
+    private String readLine() { return scanner.nextLine().trim();}
+
+    /** 讀取整數（輸入錯誤回傳 -1） */
+    private int readInt() {
+        try {   return Integer.parseInt(readLine());
+        } catch (NumberFormatException e) {//  System.out.println("❌ 您的輸入 不是純數字");
+            return -1; }
+    }
+
+    private UUID readUid() { UUID mkuid;
+        String inputUid = readLine().trim(); // 先去除前後可能誤貼到的空白
+        try {  mkuid = UUID.fromString(inputUid);
+            return mkuid;
+        } catch (IllegalArgumentException e) {// 當使用者輸入的不是標準 36 字元 UUID 格式（例如亂打字或少貼一碼）時會進到這裡
+            System.out.println("❌ UID 格式不正確，請確認輸入的是完整的 UUID。");
+            return null;
+        }
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /** 查看所有項目 */
     private void listItems() {
@@ -278,116 +545,4 @@ public class MainView {
     }
 
 
-
-
-
-
-
-
-//-------------------------重這邊開始寫----------------------
-
-    private void seeBigPicture(){
-        BigPictureStats stats = dashboardService.getBigPictureStats();
-        System.out.println("\n─────────────  資料庫輪廓：實體  ──────────────");
-        System.out.println("|   IndustryAndMarket 有： "+ stats.marketCount()  +" 筆資料");
-        System.out.println("| 其中           Shop 有： "+ stats.shopCount()    +" 筆資料");
-        System.out.println("| 並販賣了    Product 有： "+ stats.productCount() +" 筆資料");
-        System.out.println("| 用戶留下     Review 有： "+ stats.reviewCount()  +" 筆資料");
-        System.out.println("| 有效用戶    Profile 有： "+ stats.profileCount() +" 筆資料");
-
-        System.out.println("\n─────────────  資料庫輪廓：關係  ──────────────");
-        System.out.println("|                MarketCategory 有： "+ stats.mkCatCount()     +" 筆資料");
-        System.out.println("|               ProductCategory 有： "+ stats.proCatCount()    +" 筆資料");
-        System.out.println("|            ProductSubcategory 有： "+ stats.proSubcatCount() +" 筆資料");
-        System.out.println("| IMsAndProductCategoryRelation 有： "+ stats.catRelationCount()+" 筆資料");
-
-        System.out.println("\n──────────── 資料庫輪廓：其他資訊 ─────────────");
-        System.out.println("|            RequirementRequest 有： "+ stats.reviewCount()    +" 筆資料");
-        System.out.println("\n");
-    }
-
-    private void filterByMkType(){
-        System.out.println("\n[1] 實體市集  [2] 線上電商  [3] 未上線商圈  [0] 返回");
-        System.out.print("> ");
-        switch (readLine()) {
-            case "1" -> { List< MarketCategory > mkTypeList = dashboardService.selectMarketCategory(OFFLINE);
-                System.out.println("有效 實體市集分類：");
-                for (MarketCategory mc:mkTypeList){
-                    System.out.println("編號："+mc.getMkCategoryId()+" ，名稱："+mc.getMkCategoryName());}
-                filterByMkType2();
-            }
-            case "2" -> { List<MarketCategory> mkTypeList = dashboardService.selectMarketCategory(ONLINE);
-                System.out.println("有效 線上電商分類：");
-                for (MarketCategory mc:mkTypeList){
-                    System.out.println("編號："+mc.getMkCategoryId()+" ，名稱："+mc.getMkCategoryName());}
-                filterByMkType2();
-            }
-            case "3" -> { List<MarketCategory> mkTypeList = dashboardService.selectMarketCategory(UNDEFINE);
-                System.out.println("未上線 商圈分類別：");
-                for (MarketCategory mc:mkTypeList){
-                    System.out.println("編號："+mc.getMkCategoryId()+" ，名稱："+mc.getMkCategoryName());}
-                filterByMkType2();
-            }
-            case "0" -> { System.out.println("👋 再見！"); return; }
-            default -> System.out.println("❌ 無效選項");
-        }
-    }
-    private void filterByMkType2(){
-        System.out.println("\n請輸入您要查看的分類編號：");
-        System.out.print("> ");
-        String input1 = readLine();
-        List<IndustryAndMarket> mkList= dashboardService.findMarketsByCategory(input1);
-        for (IndustryAndMarket im:mkList){
-            System.out.println("編號："+im.getMkid()+" ，名稱："+im.getMkName());}
-
-        System.out.println("\n請輸入您要查看的商圈編號：");
-        String input2 = readLine();
-        IndustryAndMarket t = dashboardService.findMarketsById(input2);
-        MarketPictureStats stats = dashboardService.getMarketPictureStats(t.getMkuid());
-        System.out.println("\n"+t.getMkType().getDisplayName()+t.getMkCategory().getMkCategoryName()+" "+t.getMkName()+" 商圈的介紹："+t.getMkIntroduce());
-        System.out.println("UID是："+t.getMkuid()+"\n地圖網址是：："+t.getMapAddress());
-        System.out.println("創建時間是："+t.getCreatedAt()+"\n目前是否可以被seller選擇："+t.getIsVisible());
-        System.out.println("商圈中有 "+stats.shopCount()+"個攤商，和 "+stats.productCount()+"個商品，以及 "+stats.reviewCount()+"個評論");
-    }
-
-    /** DEMO local data */
-    private void showData() {
-        System.out.println("\n── 📊 local data ──");
-        List<IndustryAndMarket> demoData = marketService.getData(currentUser.getUid());
-        if (demoData.isEmpty()) {
-            System.out.println("\n📭 沒有任何項目，快查哪裡寫錯了！");
-            return;
-        }
-        System.out.println("\n── 我的項目（共 " + demoData.size() + " 筆）──");
-        for (IndustryAndMarket data : demoData) {
-            System.out.println(data.listDisplay());
-        }
-
-    }
-
-
-
-
-    // ==================== 工具方法 ====================
-
-    private void printBanner() {
-        System.out.println("╔════════════════════════════════════════╗");
-        System.out.println("║      📋 市集小幫手 終端機維運系統 📋     ║");
-        System.out.println("║             （修改中）                 ║");
-        System.out.println("╚════════════════════════════════════════╝");
-    }
-
-    /** 讀取一行輸入（去除前後空白） */
-    private String readLine() {
-        return scanner.nextLine().trim();
-    }
-
-    /** 讀取整數（輸入錯誤回傳 -1） */
-    private int readInt() {
-        try {
-            return Integer.parseInt(readLine());
-        } catch (NumberFormatException e) {
-            return -1;
-        }
-    }
 }

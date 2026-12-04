@@ -11,6 +11,7 @@ public class IndustryAndMarket extends BaseEntity{
     private MarketType mkType;
     private String mkName;
     private String mkIntroduce;
+    private int mkCategoryId;
     private MarketCategory mkCategory;
     private String mapAddress;
 
@@ -75,6 +76,10 @@ public class IndustryAndMarket extends BaseEntity{
     public void setMkIntroduce(String mkIntroduce) {
         this.mkIntroduce = mkIntroduce;
     }
+
+    public int getMkCategoryId() { return mkCategoryId; }
+
+    public void setMkCategoryId(int mkCategoryId) { this.mkCategoryId = mkCategoryId; }
 
     public MarketCategory getMkCategory() {
         return mkCategory;

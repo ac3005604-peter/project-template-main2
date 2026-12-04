@@ -11,6 +11,13 @@ public class MarketCategory extends BaseEntity {
     private String categoryName;
     private MarketType type;
 
+    public MarketCategory() {
+    }
+
+    public MarketCategory(String categoryName) {
+        this.categoryName = categoryName;
+    }
+
     public int getMkCategoryId() {
         return categoryId;
     }

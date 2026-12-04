@@ -58,6 +58,36 @@ public class CategoryDAO {
         return list;
     }
 
+
+    public MarketCategory findMarketCategory(int mkCatId) {
+        List<MarketCategory> list = new ArrayList<>();
+            String sql = "SELECT * FROM market_categories WHERE is_active = true AND category_id = ? ";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)){
+            pstmt.setInt(1, mkCatId);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                MarketCategory mc = new MarketCategory();
+                mc.setMkCategoryId(rs.getInt("category_id")); // ⚠️ 替換成你的實際欄位名
+                mc.setMkCategoryName(rs.getString("category_name")); // ⚠️ 替換成你的實際欄位名
+                mapBaseEntity(rs, mc); // 呼叫最底下的共用小工具
+                list.add(mc);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        if (list.isEmpty()){
+            System.out.println("資料庫沒有 active 的 marketCategoryId:"+mkCatId);
+            return new MarketCategory("");
+        }
+        return list.get(0);
+    }
+
+
+
+
+
     // =========================================================================
     // 區塊二：商品主分類 (product_categories)
     // =========================================================================

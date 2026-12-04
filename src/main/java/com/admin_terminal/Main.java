@@ -2,6 +2,8 @@ package com.admin_terminal;
 
 import com.admin_terminal.config.DBUtil;
 import com.admin_terminal.view.MainView;
+
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 /**
@@ -23,7 +25,8 @@ import java.util.Scanner;
  */
 public class Main {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
+
 
         try {
             // Step 1: 測試資料庫連線
@@ -41,8 +44,12 @@ public class Main {
 
             // Step 1.1: 測試正式環境資料庫連線
             System.out.print("正在連線 supabase 資料庫...");
+            String keyWord = "keyWord";
             if (DBUtil.testConnection2()) {
                 System.out.println(" ✅ 成功！\n");
+                System.out.println("若要連線正式資料庫，請輸入正確密鑰： ");
+                if (scanner.nextLine().trim().equals(keyWord)){
+                    DBUtil.activateSupabase();}
             } else {
                 System.out.println(" ❌ 失敗！");
                 System.out.println("請確認：");

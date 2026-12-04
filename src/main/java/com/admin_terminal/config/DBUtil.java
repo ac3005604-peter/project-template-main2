@@ -16,6 +16,7 @@ import java.util.Properties;
  *    - PASSWORD：你的密碼
  */
 public class DBUtil {
+    private static volatile boolean useSupabase = false;
 
     private static final String URL      = "jdbc:postgresql://localhost:5487/localproject";
     private static final String USER     = "postgres";
@@ -53,6 +54,7 @@ public class DBUtil {
 
 //    getLocalConnection
     public static Connection getConnection() throws SQLException {
+        if (useSupabase)  return getSupabaseConnection();
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
@@ -62,6 +64,8 @@ public class DBUtil {
         String password = env.getProperty("DEMO_SUPABASE_PASSWORD");
         return DriverManager.getConnection(url, user, password);
     }
+
+    public static void activateSupabase() { useSupabase = true;}
 
     /** 測試連線是否正常 */
     public static boolean testConnection() {

@@ -13,6 +13,30 @@ import com.admin_terminal.model.enums.MarketType;
 
 public class IndustryAndMarketDAO {
 
+    public void updateMarket(UUID mkuid, String columName, String content){
+        String sql = "UPDATE industry_and_markets SET " + columName + " = ? WHERE mkuid = ?";
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setObject(1, content,java.sql.Types.OTHER);
+            pstmt.setObject(2, mkuid);
+
+            // 執行 executeUpdate() 才會真正寫入資料庫！
+            int rowsAffected = pstmt.executeUpdate();
+            if (rowsAffected > 0) {
+                System.out.println("欄位內容更新成功");
+            } else {
+                System.out.println("⚠️ UID找不到對應的市集資料，未更新任何內容");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
+
     // =========================================================================
     // 區塊一：市集本身的新增與查詢 (industry_and_markets)
     // =========================================================================
@@ -23,20 +47,25 @@ public class IndustryAndMarketDAO {
      */
     public boolean insertMarket(IndustryAndMarket market, UUID adminId) {
         // ⚠️ 請確認資料表實際欄位名稱（例如 mk_type, mk_name, mk_introduce, mk_category_id, map_address）
+//        String sql = "INSERT INTO industry_and_markets " +
+//                "(mk_uid, mk_type, mk_name, mk_introduce, mk_category_id, map_address, is_visible, is_active, created_at, updated_at, changed_by) " +
+//                "VALUES (?, ?, ?, ?, ?, ?, true, true, NOW(), NOW(), ?)";
         String sql = "INSERT INTO industry_and_markets " +
-                "(mk_uid, mk_type, mk_name, mk_introduce, mk_category_id, map_address, is_visible, is_active, created_at, updated_at, changed_by) " +
-                "VALUES (?, ?, ?, ?, ?, ?, true, true, NOW(), NOW(), ?)";
+                "( mk_type, category_id, mk_name, mk_introduce, map_address, is_visible) VALUES ( ?, ?, ?, ?, ?, ?)";
+//                "( mk_type, category_id, mk_name, mk_introduce, map_address, is_visible, user_id) VALUES ( ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setObject(1, UUID.randomUUID()); // 由後端產生全新的 UUID
-            pstmt.setString(2, market.getMkType().name()); // Enum 轉成字串存入資料庫
+//            pstmt.setObject(1, UUID.randomUUID()); // 由後端產生全新的 UUID
+            pstmt.setString(1, market.getMkType().name()); // Enum 轉成字串存入資料庫
+            pstmt.setInt(2, market.getMkCategoryId());
             pstmt.setString(3, market.getMkName());
             pstmt.setString(4, market.getMkIntroduce());
-            pstmt.setInt(5, market.getMkCategory().getMkCategoryId()); // ⚠️ 取出市集大類的 ID
-            pstmt.setString(6, market.getMapAddress());
-            pstmt.setObject(7, adminId);
+//            pstmt.setInt(5, market.getMkCategory().getMkCategoryId()); // ⚠️ 取出市集大類的 ID
+            pstmt.setString(5, market.getMapAddress());
+            pstmt.setBoolean(6,market.getIsVisible());
+//            pstmt.setObject(7, adminId);
 
             return pstmt.executeUpdate() > 0;
 
@@ -220,7 +249,7 @@ public class IndustryAndMarketDAO {
 
     // 1. 查詢全部（呼叫共用 executeQuery，不傳參數）
     public List<IndustryAndMarket> findAllMarkets() {
-        String sql = "SELECT im.*, mc.category_name" +
+        String sql = "SELECT im.*, mc.category_name " +
                 "FROM industry_and_markets im " +
                 "LEFT JOIN market_categories mc ON im.category_id = mc.category_id " +
                 "WHERE im.is_active = true ORDER BY im.mkid";
@@ -232,7 +261,7 @@ public class IndustryAndMarketDAO {
         String sql = "SELECT im.*, mc.category_name " +
                 "FROM industry_and_markets im " +
                 "LEFT JOIN market_categories mc ON im.category_id = mc.category_id " +
-                "WHERE im.category_id = ? AND im.is_active = true";
+                "WHERE im.category_id = ? AND im.is_active = true ORDER BY im.updated_at ASC";
         return executeQuery(sql, categoryId);
     }
 
@@ -243,6 +272,15 @@ public class IndustryAndMarketDAO {
                 "LEFT JOIN market_categories mc ON im.category_id = mc.category_id " +
                 "WHERE im.mkid = ? AND im.is_active = true";
         return executeQuery(sql, mkid);
+    }
+
+    // 4. 依大類查詢（呼叫共用 executeQuery，傳入一個 int 參數，只要一行就寫完！）
+    public List<IndustryAndMarket> findMarketsByUid(UUID mkuid) {
+        String sql = "SELECT im.*, mc.category_name " +
+                "FROM industry_and_markets im " +
+                "LEFT JOIN market_categories mc ON im.category_id = mc.category_id " +
+                "WHERE im.mkuid = ? ";
+        return executeQuery(sql, mkuid);
     }
 
     // ==================== 共用方法（融合老師範本的精華） ====================
@@ -266,6 +304,7 @@ public class IndustryAndMarketDAO {
         } catch (SQLException e) {
             System.err.println("❌ 查詢市集失敗: " + e.getMessage());
             e.printStackTrace();
+            return null;
         }
         return list;
     }
@@ -285,6 +324,8 @@ public class IndustryAndMarketDAO {
         market.setMkName(rs.getString("mk_name"));
         market.setMkIntroduce(rs.getString("mk_introduce"));
         market.setMapAddress(rs.getString("map_address"));
+        market.setMkCategoryId(rs.getInt("category_id"));
+
 
         MarketCategory mc = new MarketCategory();
         mc.setMkCategoryId(rs.getInt("category_id"));

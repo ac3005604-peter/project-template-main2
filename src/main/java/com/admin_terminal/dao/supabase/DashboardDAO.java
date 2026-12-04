@@ -48,12 +48,45 @@ public class DashboardDAO {
         return new BigPictureStats(0, 0, 0, 0, 0,0,0,0,0,0);
     }
 
+    public BigPictureStats getBigPictureStatsAllDate() {    String sql = """
+            SELECT 
+                (SELECT COUNT(*) FROM industry_and_markets) AS market_count,
+                (SELECT COUNT(*) FROM sellers) AS shop_count,
+                (SELECT COUNT(*) FROM products) AS product_count,
+                (SELECT COUNT(*) FROM pd_reviews) AS review_count,
+                (SELECT COUNT(*) FROM profiles) AS profile_count,
+                (SELECT COUNT(*) FROM market_categories) AS mkCat_count,
+                (SELECT COUNT(*) FROM product_categories) AS proCat_count,
+                (SELECT COUNT(*) FROM product_subcategories) AS proSubcat_count,
+                (SELECT COUNT(*) FROM market_category_relations) AS catRelation_count,
+                (SELECT COUNT(*) FROM plans) AS reqRequest_count
+            """;
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            if (rs.next()) {
+                return new BigPictureStats(
+                        rs.getInt("market_count"),
+                        rs.getInt("shop_count"),
+                        rs.getInt("product_count"),
+                        rs.getInt("review_count"),
+                        rs.getInt("profile_count"),
+                        rs.getInt("mkCat_count"),
+                        rs.getInt("proCat_count"),
+                        rs.getInt("proSubcat_count"),
+                        rs.getInt("catRelation_count"),
+                        rs.getInt("reqRequest_count")
+                );
+            }
+        } catch (SQLException e) {
+            System.err.println("❌ Dachboard 查詢 BigPictureStats 失敗: " + e.getMessage());
+        }
+        return new BigPictureStats(0, 0, 0, 0, 0,0,0,0,0,0);
+    }
 
 
-    String sql = "SELECT COUNT(*), mc.category_name " +
-            "FROM products  " +
-            "LEFT JOIN sellers ON sellers.spuid = products.spuid " +
-            "WHERE im.category_id = ? AND im.is_active = true";
 
 
 
@@ -91,4 +124,6 @@ public class DashboardDAO {
         }
         return new MarketPictureStats(0, 0, 0, 0, 0,0);
     }
+
+
 }

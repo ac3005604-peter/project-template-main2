@@ -128,7 +128,7 @@ View（畫面）  →  Service（邏輯）  →  DAO（資料庫）  →  Postgr
 ---
 ## 🐛 ERD欄位縮減版 (Entity-Relationship Diagram)
 ![ERD橫圖](./doc/images/專案ERD.svg)
-
+https://mermaid.ai/app/projects/0cf20c16-c74e-4fc8-9244-e75ec48986fb/diagrams/7bd6ddb2-5947-4854-a8e5-a99cfdbb6d56/edit?shouldShowPopup=true&fromOnboarding=true
 ```mermaid
 erDiagram
     profiles {
